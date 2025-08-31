@@ -1,0 +1,913 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMS Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)",
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                },
+                fontFamily: {
+                    sans: ["Inter", "system-ui", "sans-serif"],
+                }
+            },
+        }
+    };
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --background: hsl(0 0% 100%);
+            --foreground: hsl(224 71% 4%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(224 71% 4%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(224 71% 4%);
+            --primary: hsl(220 90% 56%);
+            --primary-foreground: hsl(210 20% 98%);
+            --secondary: hsl(220 14% 96%);
+            --secondary-foreground: hsl(220 9% 46%);
+            --muted: hsl(220 14% 96%);
+            --muted-foreground: hsl(220 9% 46%);
+            --accent: hsl(220 14% 96%);
+            --accent-foreground: hsl(220 9% 46%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(210 20% 98%);
+            --border: hsl(220 13% 91%);
+            --input: hsl(220 13% 91%);
+            --ring: hsl(220 90% 56%);
+            --radius: 0.5rem;
+        }
+        
+        [data-theme="dark"] {
+            --background: hsl(224 71% 4%);
+            --foreground: hsl(210 20% 98%);
+            --card: hsl(224 71% 4%);
+            --card-foreground: hsl(210 20% 98%);
+            --popover: hsl(224 71% 4%);
+            --popover-foreground: hsl(210 20% 98%);
+            --primary: hsl(217 91% 60%);
+            --primary-foreground: hsl(222 84% 5%);
+            --secondary: hsl(222 84% 5%);
+            --secondary-foreground: hsl(210 40% 98%);
+            --muted: hsl(223 47% 11%);
+            --muted-foreground: hsl(215 20% 65%);
+            --accent: hsl(223 47% 11%);
+            --accent-foreground: hsl(210 40% 98%);
+            --destructive: hsl(0 63% 31%);
+            --destructive-foreground: hsl(210 20% 98%);
+            --border: hsl(223 47% 11%);
+            --input: hsl(223 47% 11%);
+            --ring: hsl(217 91% 60%);
+        }
+    </style>
+</head>
+<body class="bg-background text-foreground font-sans">
+    <!-- @COMPONENT: ToastNotification -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 space-y-2">
+        <!-- Toast notifications will appear here -->
+    </div>
+    <!-- @END_COMPONENT: ToastNotification -->
+
+    <!-- @COMPONENT: App -->
+    <div class="min-h-screen bg-background">
+        <!-- @COMPONENT: Sidebar -->
+        <aside class="fixed inset-y-0 left-0 z-40 w-64 bg-card border-r border-border transition-transform duration-300 ease-in-out" id="sidebar">
+            <div class="flex h-full flex-col">
+                <!-- Logo -->
+                <div class="flex h-16 items-center justify-between px-6 border-b border-border">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-primary rounded-lg flex items-center justify-center">
+                            <i class="fas fa-edit text-primary-foreground text-sm"></i>
+                        </div>
+                        <span class="text-lg font-semibold text-foreground">CMS Pro</span>
+                    </div>
+                    <button class="lg:hidden text-muted-foreground hover:text-foreground" onclick="toggleSidebar()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="flex-1 px-4 py-6 space-y-2">
+                    <div class="space-y-1">
+                        <a href="#dashboard" class="flex items-center px-3 py-2 text-sm font-medium rounded-md bg-primary text-primary-foreground">
+                            <i class="fas fa-chart-line w-5 h-5 mr-3"></i>
+                            Dashboard
+                        </a>
+                        <a href="#posts" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">
+                            <i class="fas fa-file-alt w-5 h-5 mr-3"></i>
+                            Posts
+                            <span class="ml-auto bg-secondary text-secondary-foreground px-2 py-0.5 text-xs rounded-full" data-bind="postCount">12</span>
+                        </a>
+                        <a href="#pages" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">
+                            <i class="fas fa-copy w-5 h-5 mr-3"></i>
+                            Pages
+                        </a>
+                        <a href="#categories" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">
+                            <i class="fas fa-tags w-5 h-5 mr-3"></i>
+                            Categories
+                        </a>
+                        <a href="#media" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">
+                            <i class="fas fa-images w-5 h-5 mr-3"></i>
+                            Media Library
+                        </a>
+                    </div>
+
+                    <div class="pt-6">
+                        <p class="px-3 text-xs font-semibold text-muted-foreground uppercase tracking-wider">Management</p>
+                        <div class="mt-2 space-y-1">
+                            <a href="#users" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">
+                                <i class="fas fa-users w-5 h-5 mr-3"></i>
+                                Users
+                            </a>
+                            <a href="#settings" class="flex items-center px-3 py-2 text-sm font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent">
+                                <i class="fas fa-cog w-5 h-5 mr-3"></i>
+                                Settings
+                            </a>
+                        </div>
+                    </div>
+                </nav>
+
+                <!-- User Profile -->
+                <div class="border-t border-border p-4">
+                    <div class="flex items-center">
+                        <!-- Professional headshot of a content creator working at desk -->
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=100&h=100" alt="User avatar" class="w-10 h-10 rounded-full">
+                        <div class="ml-3 flex-1 min-w-0">
+                            <p class="text-sm font-medium text-foreground truncate" data-bind="user.fullName">John Doe</p>
+                            <p class="text-xs text-muted-foreground" data-bind="user.role">Admin</p>
+                        </div>
+                        <button class="text-muted-foreground hover:text-foreground">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- @COMPONENT: MainContent -->
+        <div class="lg:pl-64">
+            <!-- @COMPONENT: Header -->
+            <header class="bg-card border-b border-border px-4 py-4 sm:px-6 lg:px-8">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center">
+                        <button class="lg:hidden text-muted-foreground hover:text-foreground mr-4" onclick="toggleSidebar()">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <div>
+                            <h1 class="text-2xl font-semibold text-foreground">Dashboard</h1>
+                            <p class="text-sm text-muted-foreground">Welcome back, manage your content efficiently</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center space-x-4">
+                        <!-- Search -->
+                        <div class="relative hidden sm:block">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-search text-muted-foreground"></i>
+                            </div>
+                            <input type="text" placeholder="Search..." class="block w-full pl-10 pr-3 py-2 border border-input rounded-md bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:border-transparent">
+                        </div>
+                        
+                        <!-- Notifications -->
+                        <button class="relative text-muted-foreground hover:text-foreground">
+                            <i class="fas fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 h-4 w-4 bg-destructive text-destructive-foreground rounded-full text-xs flex items-center justify-center">3</span>
+                        </button>
+
+                        <!-- Theme Toggle -->
+                        <button onclick="toggleTheme()" class="text-muted-foreground hover:text-foreground">
+                            <i class="fas fa-moon dark:hidden"></i>
+                            <i class="fas fa-sun hidden dark:block"></i>
+                        </button>
+
+                        <!-- Profile Dropdown -->
+                        <div class="relative">
+                            <button class="flex items-center text-sm rounded-full focus:outline-none focus:ring-2 focus:ring-ring">
+                                <!-- Professional headshot of a content creator working at desk -->
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=40&h=40" alt="User avatar" class="w-8 h-8 rounded-full">
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: Header -->
+
+            <!-- @COMPONENT: DashboardContent -->
+            <main class="p-4 sm:p-6 lg:p-8">
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div class="bg-card p-6 rounded-lg border border-border">
+                        <div class="flex items-center">
+                            <div class="p-2 bg-primary/10 rounded-lg">
+                                <i class="fas fa-file-alt text-primary"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-muted-foreground">Total Posts</p>
+                                <p class="text-2xl font-semibold text-foreground" data-bind="stats.totalPosts">24</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-sm text-green-600">+12% from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card p-6 rounded-lg border border-border">
+                        <div class="flex items-center">
+                            <div class="p-2 bg-green-100 dark:bg-green-900/20 rounded-lg">
+                                <i class="fas fa-eye text-green-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-muted-foreground">Total Views</p>
+                                <p class="text-2xl font-semibold text-foreground" data-bind="stats.totalViews">2,847</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-sm text-green-600">+8% from last month</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card p-6 rounded-lg border border-border">
+                        <div class="flex items-center">
+                            <div class="p-2 bg-blue-100 dark:bg-blue-900/20 rounded-lg">
+                                <i class="fas fa-users text-blue-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-muted-foreground">Active Users</p>
+                                <p class="text-2xl font-semibold text-foreground" data-bind="stats.activeUsers">12</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-sm text-green-600">+2 new this week</span>
+                        </div>
+                    </div>
+
+                    <div class="bg-card p-6 rounded-lg border border-border">
+                        <div class="flex items-center">
+                            <div class="p-2 bg-purple-100 dark:bg-purple-900/20 rounded-lg">
+                                <i class="fas fa-tags text-purple-600"></i>
+                            </div>
+                            <div class="ml-4">
+                                <p class="text-sm font-medium text-muted-foreground">Categories</p>
+                                <p class="text-2xl font-semibold text-foreground" data-bind="stats.categories">8</p>
+                            </div>
+                        </div>
+                        <div class="mt-4">
+                            <span class="text-sm text-muted-foreground">No change</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Activity & Quick Actions -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Recent Posts -->
+                    <div class="lg:col-span-2">
+                        <div class="bg-card rounded-lg border border-border">
+                            <div class="px-6 py-4 border-b border-border">
+                                <div class="flex items-center justify-between">
+                                    <h3 class="text-lg font-semibold text-foreground">Recent Posts</h3>
+                                    <a href="#posts" class="text-sm text-primary hover:text-primary/80">View all</a>
+                                </div>
+                            </div>
+                            <div class="p-6">
+                                <!-- @MAP: recentPosts.map(post => ( -->
+                                <div class="space-y-4">
+                                    <div class="flex items-start space-x-4">
+                                        <!-- Modern blog article header image -->
+                                        <img src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80" alt="Post thumbnail" class="w-16 h-16 rounded-lg object-cover" data-mock="true">
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-foreground truncate" data-bind="post.title">Getting Started with React and Tailwind CSS</h4>
+                                            <p class="text-sm text-muted-foreground" data-bind="post.excerpt">A comprehensive guide to building modern web applications...</p>
+                                            <div class="mt-2 flex items-center space-x-4 text-xs text-muted-foreground">
+                                                <span data-bind="post.status">Published</span>
+                                                <span data-bind="post.views">234 views</span>
+                                                <span data-bind="post.publishedAt">2 days ago</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">Published</span>
+                                            <button class="text-muted-foreground hover:text-foreground">
+                                                <i class="fas fa-ellipsis-h"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start space-x-4">
+                                        <!-- Technology workspace with code on screen -->
+                                        <img src="https://images.unsplash.com/photo-1517180102446-f3ece451e9d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80" alt="Post thumbnail" class="w-16 h-16 rounded-lg object-cover" data-mock="true">
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-foreground truncate" data-bind="post.title">Advanced JavaScript Patterns for Developers</h4>
+                                            <p class="text-sm text-muted-foreground" data-bind="post.excerpt">Explore advanced patterns and techniques for modern JavaScript...</p>
+                                            <div class="mt-2 flex items-center space-x-4 text-xs text-muted-foreground">
+                                                <span data-bind="post.status">Draft</span>
+                                                <span data-bind="post.views">0 views</span>
+                                                <span data-bind="post.createdAt">1 hour ago</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="px-2 py-1 text-xs bg-yellow-100 text-yellow-800 rounded-full">Draft</span>
+                                            <button class="text-muted-foreground hover:text-foreground">
+                                                <i class="fas fa-ellipsis-h"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <div class="flex items-start space-x-4">
+                                        <!-- Modern web design interface on laptop -->
+                                        <img src="https://images.unsplash.com/photo-1559028006-448665bd7c7f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=80&h=80" alt="Post thumbnail" class="w-16 h-16 rounded-lg object-cover" data-mock="true">
+                                        <div class="flex-1 min-w-0">
+                                            <h4 class="text-sm font-medium text-foreground truncate" data-bind="post.title">Building Responsive Layouts with CSS Grid</h4>
+                                            <p class="text-sm text-muted-foreground" data-bind="post.excerpt">Master CSS Grid to create beautiful responsive layouts...</p>
+                                            <div class="mt-2 flex items-center space-x-4 text-xs text-muted-foreground">
+                                                <span data-bind="post.status">Published</span>
+                                                <span data-bind="post.views">156 views</span>
+                                                <span data-bind="post.publishedAt">5 days ago</span>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <span class="px-2 py-1 text-xs bg-green-100 text-green-800 rounded-full">Published</span>
+                                            <button class="text-muted-foreground hover:text-foreground">
+                                                <i class="fas fa-ellipsis-h"></i>
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- @END_MAP )) -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="space-y-6">
+                        <div class="bg-card rounded-lg border border-border p-6">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Quick Actions</h3>
+                            <div class="space-y-3">
+                                <button class="w-full flex items-center justify-center px-4 py-3 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors" data-event="click:createPost">
+                                    <i class="fas fa-plus mr-2"></i>
+                                    Create New Post
+                                </button>
+                                <button class="w-full flex items-center justify-center px-4 py-3 bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80 transition-colors" data-event="click:uploadMedia">
+                                    <i class="fas fa-upload mr-2"></i>
+                                    Upload Media
+                                </button>
+                                <button class="w-full flex items-center justify-center px-4 py-3 bg-muted text-muted-foreground rounded-lg hover:bg-muted/80 transition-colors" data-event="click:createPage">
+                                    <i class="fas fa-copy mr-2"></i>
+                                    Create Page
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Recent Activity -->
+                        <div class="bg-card rounded-lg border border-border p-6">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Recent Activity</h3>
+                            <div class="space-y-3">
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-8 h-8 bg-green-100 dark:bg-green-900/20 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-check text-green-600 text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-foreground">Post published</p>
+                                        <p class="text-xs text-muted-foreground">"Getting Started with React" - 2 hours ago</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-8 h-8 bg-blue-100 dark:bg-blue-900/20 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-user text-blue-600 text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-foreground">New user registered</p>
+                                        <p class="text-xs text-muted-foreground">sarah.wilson@example.com - 1 day ago</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start space-x-3">
+                                    <div class="w-8 h-8 bg-purple-100 dark:bg-purple-900/20 rounded-full flex items-center justify-center">
+                                        <i class="fas fa-upload text-purple-600 text-xs"></i>
+                                    </div>
+                                    <div class="flex-1 min-w-0">
+                                        <p class="text-sm text-foreground">Media uploaded</p>
+                                        <p class="text-xs text-muted-foreground">hero-image.jpg - 2 days ago</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Posts Management Section (Hidden by default, shown when Posts nav is clicked) -->
+                <div id="posts-section" class="hidden">
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-2xl font-semibold text-foreground">Posts</h2>
+                                <p class="text-sm text-muted-foreground">Manage your blog posts and articles</p>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <div class="relative">
+                                    <input type="text" placeholder="Search posts..." class="pl-10 pr-4 py-2 border border-input rounded-lg bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground"></i>
+                                </div>
+                                <select class="px-3 py-2 border border-input rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                                    <option>All Status</option>
+                                    <option>Published</option>
+                                    <option>Draft</option>
+                                    <option>Archived</option>
+                                </select>
+                                <button class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
+                                    <i class="fas fa-plus mr-2"></i>
+                                    New Post
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Posts Table -->
+                    <div class="bg-card rounded-lg border border-border overflow-hidden">
+                        <table class="w-full">
+                            <thead class="bg-muted">
+                                <tr>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Title</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Author</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Category</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Status</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Views</th>
+                                    <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Date</th>
+                                    <th class="px-6 py-3 text-right text-xs font-medium text-muted-foreground uppercase tracking-wider">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-border">
+                                <!-- @MAP: posts.map(post => ( -->
+                                <tr class="hover:bg-muted/50">
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-3">
+                                            <!-- Modern blog article header image -->
+                                            <img src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=40&h=40" alt="Post thumbnail" class="w-10 h-10 rounded object-cover" data-mock="true">
+                                            <div>
+                                                <div class="text-sm font-medium text-foreground" data-bind="post.title">Getting Started with React and Tailwind CSS</div>
+                                                <div class="text-sm text-muted-foreground" data-bind="post.slug">getting-started-with-react</div>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center space-x-2">
+                                            <!-- Professional headshot of a content creator working at desk -->
+                                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=32&h=32" alt="Author avatar" class="w-8 h-8 rounded-full" data-mock="true">
+                                            <span class="text-sm text-foreground" data-bind="post.author.fullName">John Doe</span>
+                                        </div>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex px-2 py-1 text-xs font-medium bg-blue-100 text-blue-800 rounded-full" data-bind="post.category.name">Technology</span>
+                                    </td>
+                                    <td class="px-6 py-4">
+                                        <span class="inline-flex px-2 py-1 text-xs font-medium bg-green-100 text-green-800 rounded-full" data-bind="post.status">Published</span>
+                                    </td>
+                                    <td class="px-6 py-4 text-sm text-foreground" data-bind="post.views">234</td>
+                                    <td class="px-6 py-4 text-sm text-muted-foreground" data-bind="post.publishedAt">Oct 15, 2024</td>
+                                    <td class="px-6 py-4 text-right">
+                                        <div class="flex items-center justify-end space-x-2">
+                                            <button class="text-muted-foreground hover:text-foreground" data-event="click:editPost">
+                                                <i class="fas fa-edit"></i>
+                                            </button>
+                                            <button class="text-muted-foreground hover:text-foreground" data-event="click:viewPost">
+                                                <i class="fas fa-eye"></i>
+                                            </button>
+                                            <button class="text-destructive hover:text-destructive/80" data-event="click:deletePost">
+                                                <i class="fas fa-trash"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                <!-- @END_MAP )) -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Pagination -->
+                    <div class="mt-6 flex items-center justify-between">
+                        <div class="text-sm text-muted-foreground">
+                            Showing 1 to 10 of 24 results
+                        </div>
+                        <div class="flex items-center space-x-2">
+                            <button class="px-3 py-1 text-sm border border-input rounded hover:bg-muted disabled:opacity-50" disabled>Previous</button>
+                            <button class="px-3 py-1 text-sm bg-primary text-primary-foreground rounded">1</button>
+                            <button class="px-3 py-1 text-sm border border-input rounded hover:bg-muted">2</button>
+                            <button class="px-3 py-1 text-sm border border-input rounded hover:bg-muted">3</button>
+                            <button class="px-3 py-1 text-sm border border-input rounded hover:bg-muted">Next</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Post Editor Modal (Hidden by default) -->
+                <div id="post-editor-modal" class="fixed inset-0 z-50 hidden">
+                    <div class="fixed inset-0 bg-black/50" onclick="closePostEditor()"></div>
+                    <div class="fixed inset-4 bg-card rounded-lg shadow-xl overflow-hidden">
+                        <div class="flex h-full">
+                            <!-- Editor Sidebar -->
+                            <div class="w-80 border-r border-border bg-muted/30 p-6 overflow-y-auto">
+                                <div class="space-y-6">
+                                    <div>
+                                        <label class="block text-sm font-medium text-foreground mb-2">Status</label>
+                                        <select class="w-full px-3 py-2 border border-input rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                                            <option>Draft</option>
+                                            <option>Published</option>
+                                            <option>Archived</option>
+                                        </select>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-foreground mb-2">Categories</label>
+                                        <div class="space-y-2">
+                                            <label class="flex items-center">
+                                                <input type="checkbox" class="rounded border-input text-primary focus:ring-ring">
+                                                <span class="ml-2 text-sm">Technology</span>
+                                            </label>
+                                            <label class="flex items-center">
+                                                <input type="checkbox" class="rounded border-input text-primary focus:ring-ring">
+                                                <span class="ml-2 text-sm">Web Development</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-foreground mb-2">Featured Image</label>
+                                        <div class="border-2 border-dashed border-border rounded-lg p-4 text-center">
+                                            <!-- Modern blog article header image -->
+                                            <img src="https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=300&h=200" alt="Featured image" class="w-full h-32 object-cover rounded mb-2" data-mock="true">
+                                            <button class="text-sm text-primary hover:text-primary/80">Change Image</button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div>
+                                        <label class="block text-sm font-medium text-foreground mb-2">Tags</label>
+                                        <input type="text" placeholder="Add tags..." class="w-full px-3 py-2 border border-input rounded-lg bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                                        <div class="mt-2 flex flex-wrap gap-2">
+                                            <span class="inline-flex items-center px-2 py-1 text-xs bg-secondary text-secondary-foreground rounded">
+                                                react
+                                                <button class="ml-1 text-muted-foreground hover:text-foreground">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </span>
+                                            <span class="inline-flex items-center px-2 py-1 text-xs bg-secondary text-secondary-foreground rounded">
+                                                tutorial
+                                                <button class="ml-1 text-muted-foreground hover:text-foreground">
+                                                    <i class="fas fa-times"></i>
+                                                </button>
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Main Editor -->
+                            <div class="flex-1 flex flex-col">
+                                <div class="border-b border-border p-6">
+                                    <div class="flex items-center justify-between">
+                                        <h2 class="text-xl font-semibold text-foreground">Edit Post</h2>
+                                        <div class="flex items-center space-x-4">
+                                            <button class="px-4 py-2 text-sm border border-input rounded-lg hover:bg-muted" onclick="closePostEditor()">Cancel</button>
+                                            <button class="px-4 py-2 text-sm bg-secondary text-secondary-foreground rounded-lg hover:bg-secondary/80">Save Draft</button>
+                                            <button class="px-4 py-2 text-sm bg-primary text-primary-foreground rounded-lg hover:bg-primary/90">Publish</button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="flex-1 p-6 overflow-y-auto">
+                                    <div class="max-w-4xl mx-auto space-y-6">
+                                        <div>
+                                            <input type="text" placeholder="Post title..." value="Getting Started with React and Tailwind CSS" class="w-full text-3xl font-bold border-none bg-transparent text-foreground placeholder-muted-foreground focus:outline-none" data-mock="true">
+                                        </div>
+                                        
+                                        <div>
+                                            <textarea placeholder="Write your excerpt..." class="w-full px-3 py-2 border border-input rounded-lg bg-background text-foreground placeholder-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" rows="2" data-mock="true">A comprehensive guide to building modern web applications with React and Tailwind CSS...</textarea>
+                                        </div>
+                                        
+                                        <!-- Rich Text Editor Toolbar -->
+                                        <div class="border border-border rounded-lg">
+                                            <div class="border-b border-border p-3 flex items-center space-x-2">
+                                                <button class="p-2 hover:bg-muted rounded"><i class="fas fa-bold"></i></button>
+                                                <button class="p-2 hover:bg-muted rounded"><i class="fas fa-italic"></i></button>
+                                                <button class="p-2 hover:bg-muted rounded"><i class="fas fa-underline"></i></button>
+                                                <div class="w-px h-6 bg-border"></div>
+                                                <button class="p-2 hover:bg-muted rounded"><i class="fas fa-list-ul"></i></button>
+                                                <button class="p-2 hover:bg-muted rounded"><i class="fas fa-list-ol"></i></button>
+                                                <div class="w-px h-6 bg-border"></div>
+                                                <button class="p-2 hover:bg-muted rounded"><i class="fas fa-link"></i></button>
+                                                <button class="p-2 hover:bg-muted rounded"><i class="fas fa-image"></i></button>
+                                                <button class="p-2 hover:bg-muted rounded"><i class="fas fa-code"></i></button>
+                                            </div>
+                                            <div class="p-4 min-h-96">
+                                                <div class="prose max-w-none text-foreground" data-mock="true">
+                                                    <p>React and Tailwind CSS make a powerful combination for building modern web applications. In this comprehensive guide, we'll explore how to get started with both technologies and create beautiful, responsive user interfaces.</p>
+                                                    
+                                                    <h2>What You'll Learn</h2>
+                                                    <ul>
+                                                        <li>Setting up a React project with Tailwind CSS</li>
+                                                        <li>Understanding Tailwind's utility-first approach</li>
+                                                        <li>Building responsive components</li>
+                                                        <li>Best practices for maintainable code</li>
+                                                    </ul>
+                                                    
+                                                    <h2>Getting Started</h2>
+                                                    <p>First, let's create a new React project and install the necessary dependencies...</p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Media Library Section (Hidden by default) -->
+                <div id="media-section" class="hidden">
+                    <div class="mb-6">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h2 class="text-2xl font-semibold text-foreground">Media Library</h2>
+                                <p class="text-sm text-muted-foreground">Manage your images, videos, and documents</p>
+                            </div>
+                            <div class="flex items-center space-x-4">
+                                <select class="px-3 py-2 border border-input rounded-lg bg-background text-foreground focus:outline-none focus:ring-2 focus:ring-ring">
+                                    <option>All Types</option>
+                                    <option>Images</option>
+                                    <option>Videos</option>
+                                    <option>Documents</option>
+                                </select>
+                                <button class="px-4 py-2 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
+                                    <i class="fas fa-upload mr-2"></i>
+                                    Upload Files
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Media Grid -->
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+                        <!-- @MAP: mediaFiles.map(file => ( -->
+                        <!-- Professional photography equipment and camera -->
+                        <div class="group relative bg-card border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&h=150" alt="Camera equipment" class="w-full h-32 object-cover" data-mock="true">
+                            <div class="p-3">
+                                <p class="text-xs font-medium text-foreground truncate" data-bind="file.originalName">camera-equipment.jpg</p>
+                                <p class="text-xs text-muted-foreground" data-bind="file.formattedSize">2.1 MB</p>
+                            </div>
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <div class="flex space-x-2">
+                                    <button class="p-2 bg-white/20 text-white rounded-full hover:bg-white/30">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="p-2 bg-white/20 text-white rounded-full hover:bg-white/30">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="p-2 bg-red-500/80 text-white rounded-full hover:bg-red-500">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modern workspace with laptop and code -->
+                        <div class="group relative bg-card border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1517180102446-f3ece451e9d8?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&h=150" alt="Workspace with code" class="w-full h-32 object-cover" data-mock="true">
+                            <div class="p-3">
+                                <p class="text-xs font-medium text-foreground truncate" data-bind="file.originalName">workspace-coding.jpg</p>
+                                <p class="text-xs text-muted-foreground" data-bind="file.formattedSize">1.8 MB</p>
+                            </div>
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <div class="flex space-x-2">
+                                    <button class="p-2 bg-white/20 text-white rounded-full hover:bg-white/30">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="p-2 bg-white/20 text-white rounded-full hover:bg-white/30">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="p-2 bg-red-500/80 text-white rounded-full hover:bg-red-500">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Modern web design interface on laptop -->
+                        <div class="group relative bg-card border border-border rounded-lg overflow-hidden hover:shadow-lg transition-shadow cursor-pointer">
+                            <img src="https://images.unsplash.com/photo-1559028006-448665bd7c7f?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=200&h=150" alt="Web design interface" class="w-full h-32 object-cover" data-mock="true">
+                            <div class="p-3">
+                                <p class="text-xs font-medium text-foreground truncate" data-bind="file.originalName">web-design-ui.jpg</p>
+                                <p class="text-xs text-muted-foreground" data-bind="file.formattedSize">3.2 MB</p>
+                            </div>
+                            <div class="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <div class="flex space-x-2">
+                                    <button class="p-2 bg-white/20 text-white rounded-full hover:bg-white/30">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                    <button class="p-2 bg-white/20 text-white rounded-full hover:bg-white/30">
+                                        <i class="fas fa-download"></i>
+                                    </button>
+                                    <button class="p-2 bg-red-500/80 text-white rounded-full hover:bg-red-500">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+
+                        <!-- Upload Area -->
+                        <div class="border-2 border-dashed border-border rounded-lg p-6 flex flex-col items-center justify-center text-center hover:border-primary transition-colors cursor-pointer">
+                            <i class="fas fa-plus text-2xl text-muted-foreground mb-2"></i>
+                            <p class="text-sm text-muted-foreground">Upload files</p>
+                        </div>
+                    </div>
+                </div>
+            </main>
+            <!-- @END_COMPONENT: DashboardContent -->
+        </div>
+        <!-- @END_COMPONENT: MainContent -->
+    </div>
+    <!-- @END_COMPONENT: App -->
+
+    <script>
+        // TODO: Implement React component state management and API integration
+        (function() {
+            // Theme Management
+            function toggleTheme() {
+                const body = document.body;
+                const currentTheme = body.getAttribute('data-theme');
+                const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+                body.setAttribute('data-theme', newTheme);
+                localStorage.setItem('theme', newTheme);
+            }
+            
+            // Initialize theme from localStorage
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            document.body.setAttribute('data-theme', savedTheme);
+
+            // Sidebar Management
+            function toggleSidebar() {
+                const sidebar = document.getElementById('sidebar');
+                sidebar.classList.toggle('-translate-x-full');
+            }
+
+            // Section Navigation
+            function showSection(sectionId) {
+                // Hide all sections
+                document.querySelectorAll('[id$="-section"]').forEach(section => {
+                    section.classList.add('hidden');
+                });
+                
+                // Show selected section
+                const section = document.getElementById(sectionId + '-section');
+                if (section) {
+                    section.classList.remove('hidden');
+                }
+                
+                // Update active nav item
+                document.querySelectorAll('nav a').forEach(link => {
+                    link.classList.remove('bg-primary', 'text-primary-foreground');
+                    link.classList.add('text-muted-foreground', 'hover:text-foreground', 'hover:bg-accent');
+                });
+                
+                const activeLink = document.querySelector(`nav a[href="#${sectionId}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('bg-primary', 'text-primary-foreground');
+                    activeLink.classList.remove('text-muted-foreground', 'hover:text-foreground', 'hover:bg-accent');
+                }
+            }
+
+            // Post Editor Modal
+            function openPostEditor() {
+                document.getElementById('post-editor-modal').classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+            
+            function closePostEditor() {
+                document.getElementById('post-editor-modal').classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+
+            // Toast Notifications
+            function showToast(message, type = 'info') {
+                const toastContainer = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                
+                const bgColor = {
+                    success: 'bg-green-500',
+                    error: 'bg-red-500',
+                    warning: 'bg-yellow-500',
+                    info: 'bg-blue-500'
+                }[type] || 'bg-blue-500';
+                
+                toast.className = `${bgColor} text-white px-4 py-3 rounded-lg shadow-lg transform transition-all duration-300 translate-x-full`;
+                toast.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span>${message}</span>
+                        <button onclick="this.parentElement.parentElement.remove()" class="ml-4 text-white/80 hover:text-white">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                `;
+                
+                toastContainer.appendChild(toast);
+                
+                // Animate in
+                setTimeout(() => {
+                    toast.classList.remove('translate-x-full');
+                }, 100);
+                
+                // Auto remove after 5 seconds
+                setTimeout(() => {
+                    toast.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        if (toast.parentElement) {
+                            toast.remove();
+                        }
+                    }, 300);
+                }, 5000);
+            }
+
+            // Event Listeners
+            document.addEventListener('click', function(e) {
+                // Navigation handling
+                if (e.target.matches('nav a[href^="#"]')) {
+                    e.preventDefault();
+                    const sectionId = e.target.getAttribute('href').substring(1);
+                    if (sectionId === 'dashboard') {
+                        // Show dashboard, hide all sections
+                        document.querySelectorAll('[id$="-section"]').forEach(section => {
+                            section.classList.add('hidden');
+                        });
+                    } else {
+                        showSection(sectionId);
+                    }
+                }
+                
+                // Quick action buttons
+                if (e.target.matches('[data-event*="createPost"]') || e.target.closest('[data-event*="createPost"]')) {
+                    openPostEditor();
+                    showToast('Opening post editor...', 'info');
+                }
+                
+                if (e.target.matches('[data-event*="uploadMedia"]') || e.target.closest('[data-event*="uploadMedia"]')) {
+                    showToast('Upload functionality would be implemented here', 'info');
+                }
+                
+                if (e.target.matches('[data-event*="editPost"]') || e.target.closest('[data-event*="editPost"]')) {
+                    openPostEditor();
+                    showToast('Loading post for editing...', 'info');
+                }
+            });
+
+            // Global functions for inline handlers
+            window.toggleTheme = toggleTheme;
+            window.toggleSidebar = toggleSidebar;
+            window.openPostEditor = openPostEditor;
+            window.closePostEditor = closePostEditor;
+            window.showToast = showToast;
+            
+            // Initialize
+            showToast('Welcome to CMS Pro! Dashboard loaded successfully.', 'success');
+        })();
+    </script>
+</body>
+</html>
